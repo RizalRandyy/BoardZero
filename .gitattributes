@@ -1,0 +1,4 @@
+* text=auto
+public/engines/** -text
+public/licenses/** -text
+public/pieces/** -text

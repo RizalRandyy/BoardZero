@@ -1,0 +1,28 @@
+BoardZero
+Free software under the GNU General Public License, version 3 or later.
+It comes with no warranty. Full text: /licenses/GPL-3.0.txt
+Source code: https://github.com/RizalRandyy/BoardZero
+
+Third-party components
+
+Stockfish.js 19.0.2, Stockfish 19 compiled to WebAssembly, unmodified (GPL-3.0)
+  Source code: https://github.com/nmrugg/stockfish.js/tree/v19.0.2
+  Details: /engines/stockfish-19.0.2/README.txt
+Chessground (GPL-3.0-or-later)
+  https://github.com/lichess-org/chessground
+Cburnett chess pieces by Colin M.L. Burnett, bundled with Chessground (GPL-2.0-or-later)
+  https://en.wikipedia.org/wiki/User:Cburnett
+Merida chess pieces by Armando Hernandez Marroquin (GPL-2.0-or-later)
+Celtic and Spatial chess pieces by Maurizio Monge (MIT)
+  https://github.com/maurimo/chess-art
+  Full text: /licenses/chess-art-MIT.txt
+Terracotta chess pieces by RhosGFX (CC0-1.0, public domain)
+  https://rhosgfx.itch.io/
+Merida, Celtic, Spatial and Terracotta were copied unmodified from
+  https://github.com/lichess-org/lila
+Archivo font by the Archivo Project Authors (SIL Open Font License 1.1)
+  Full text: /licenses/archivo-OFL.txt
+Opening positions from lichess-org/chess-openings (CC0-1.0, public domain)
+  https://github.com/lichess-org/chess-openings
+chess.js, React, Zustand, Lucide, PostHog JS and other JavaScript libraries
+  Names, versions and full license texts: /licenses/third-party.txt

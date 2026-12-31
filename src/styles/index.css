@@ -1,0 +1,230 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/wght.css';
+
+@custom-variant tablet-portrait (@media (min-width: 48rem) and (max-width: 63.99rem) and (orientation: portrait));
+@custom-variant tablet-landscape (@media (min-width: 48rem) and (max-width: 63.99rem) and (orientation: landscape));
+
+:root {
+  color-scheme: dark;
+  --bz-canvas: #121614;
+  --bz-surface: #1a1f1c;
+  --bz-raised: #252c28;
+  --bz-line: #303833;
+  --bz-control: #6d7a72;
+  --bz-ink: #edf1ec;
+  --bz-muted: #a3aea6;
+  --bz-accent: #5cc48d;
+  --bz-on-accent: #0d1a13;
+  --bz-danger: #f0907f;
+  --bz-eval-white: #f1f3ee;
+  --bz-eval-black: #3a443e;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bz-canvas: #dce1da;
+  --bz-surface: #fafbf8;
+  --bz-raised: #e8ece6;
+  --bz-line: #d2d8d0;
+  --bz-control: #77827a;
+  --bz-ink: #18201b;
+  --bz-muted: #56615a;
+  --bz-accent: #1f7a4d;
+  --bz-on-accent: #ffffff;
+  --bz-danger: #a93226;
+  --bz-eval-white: #ffffff;
+  --bz-eval-black: #2c342f;
+}
+
+[data-board='sage'] {
+  --board-light: #e6e9dc;
+  --board-dark: #6c9079;
+}
+[data-board='teal'] {
+  --board-light: #e0eeea;
+  --board-dark: #468f8b;
+}
+[data-board='ocean'] {
+  --board-light: #e2eaf3;
+  --board-dark: #4f7fae;
+}
+[data-board='graphite'] {
+  --board-light: #dededc;
+  --board-dark: #7c7f83;
+}
+[data-board='plum'] {
+  --board-light: #ece4f0;
+  --board-dark: #8a6d9f;
+}
+[data-board='rose'] {
+  --board-light: #f6e5e2;
+  --board-dark: #b8707a;
+}
+[data-board='slate'] {
+  --board-light: #dfe5ea;
+  --board-dark: #6f8799;
+}
+[data-board='walnut'] {
+  --board-light: #ecdcc0;
+  --board-dark: #a9785a;
+}
+
+@theme inline {
+  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-canvas: var(--bz-canvas);
+  --color-surface: var(--bz-surface);
+  --color-raised: var(--bz-raised);
+  --color-line: var(--bz-line);
+  --color-control: var(--bz-control);
+  --color-ink: var(--bz-ink);
+  --color-muted: var(--bz-muted);
+  --color-accent: var(--bz-accent);
+  --color-on-accent: var(--bz-on-accent);
+  --color-danger: var(--bz-danger);
+  --color-eval-white: var(--bz-eval-white);
+  --color-eval-black: var(--bz-eval-black);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-canvas font-sans text-sm text-ink antialiased;
+  }
+  button:not(:disabled),
+  select,
+  summary,
+  label:has(input) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--bz-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Every Tailwind spacing utility derives from --spacing, so density is one variable.
+   Touch devices keep the comfortable scale to preserve target sizes. */
+@media (pointer: fine) {
+  [data-density='compact'] {
+    --spacing: 0.215rem;
+  }
+}
+
+[data-motion='off'] *,
+[data-motion='off'] *::before,
+[data-motion='off'] *::after {
+  transition-duration: 0s !important;
+  animation-duration: 0s !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}
+
+/* Square highlights, drawn by Chessground over the board surface. */
+cg-board square.last-move {
+  background: rgb(214 178 40 / 0.42);
+}
+cg-board square.selected {
+  background: rgb(18 110 66 / 0.55);
+}
+cg-board square.move-dest {
+  background: radial-gradient(rgb(10 40 25 / 0.42) 20%, transparent 21%);
+}
+cg-board square.oc.move-dest {
+  background: radial-gradient(transparent 0 78%, rgb(10 40 25 / 0.42) 79%);
+}
+@media (hover: hover) {
+  cg-board square.move-dest:hover {
+    background: rgb(18 110 66 / 0.4);
+  }
+}
+cg-board square.check {
+  background: radial-gradient(rgb(224 40 28 / 0.95) 0%, rgb(200 30 20 / 0.7) 45%, transparent 85%);
+}
+
+cg-board square.checkmate {
+  background: #c62f26;
+}
+
+/* Chessground rounds its board so every square is a whole number of device pixels.
+   Anything layered with it must use that size, or squares and highlights drift apart. */
+.board-exact {
+  width: var(---cg-width, 100%);
+  height: var(---cg-height, 100%);
+}
+
+/* The board is the largest square that fits its stage, next to the evaluation bar.
+   Multiples of 8px match Chessground’s own rounding, so the bar and board end level. */
+.board-stage {
+  container-type: inline-size;
+}
+.board-fit {
+  --eval-bar: 1.25rem;
+  --eval-gap: 0.5rem;
+  --board-size: round(down, 100cqw - var(--eval-bar) - var(--eval-gap), 8px);
+  display: grid;
+  grid-template-columns: var(--eval-bar) var(--board-size);
+  gap: var(--eval-gap);
+  height: var(--board-size);
+}
+/* Browsers without round(): the board can be a fraction of a pixel off the bar, but still has a size. */
+@supports not (width: round(down, 10px, 8px)) {
+  .board-fit {
+    --board-size: calc(100cqw - var(--eval-bar) - var(--eval-gap));
+  }
+}
+/* Phones: all controls share one row, however narrow the screen. */
+@media (max-width: 47.99rem) {
+  [aria-label='Board controls'] button {
+    flex: 1 1 0;
+    max-width: 3rem;
+  }
+}
+@media (min-width: 48rem) {
+  .board-stage {
+    container-type: size;
+  }
+  .board-fit {
+    --eval-bar: 1.625rem;
+    --board-size: round(down, min(100cqw - var(--eval-bar) - var(--eval-gap), 100cqh), 8px);
+  }
+  @supports not (width: round(down, 10px, 8px)) {
+    .board-fit {
+      --board-size: min(100cqw - var(--eval-bar) - var(--eval-gap), 100cqh);
+    }
+  }
+}
+
+.cg-wrap.piece-sample {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: linear-gradient(90deg, var(--board-light) 50%, var(--board-dark) 0);
+}
+.cg-wrap.piece-sample piece {
+  position: static;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  background-size: cover;
+}
+
+/* Still previews reuse Chessground's piece artwork at a fixed size. */
+.mini-board {
+  width: calc(var(--spacing) * 16);
+  height: calc(var(--spacing) * 16);
+}
+.mini-board piece {
+  position: absolute;
+  width: 12.5%;
+  height: 12.5%;
+  background-size: cover;
+}

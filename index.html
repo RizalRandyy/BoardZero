@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-pieces="classic">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Free chess analysis that runs entirely in your browser. No account needed." />
+    <meta name="theme-color" content="#121614" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>BoardZero</title>
+    <script>
+      // Apply the saved theme before first paint so light-theme users see no dark flash.
+      try {
+        const saved = JSON.parse(localStorage.getItem('boardzero.preferences') || '{}')
+        if (saved.state && saved.state.theme === 'light') document.documentElement.dataset.theme = 'light'
+      } catch {
+        // Unreadable storage: keep the default theme.
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/app/main.tsx"></script>
+  </body>
+</html>

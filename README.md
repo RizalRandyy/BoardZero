@@ -4,77 +4,94 @@ Free chess analysis that runs entirely in the browser: no account, no backend.
 
 **Live site: [board-zero-theta.vercel.app](https://board-zero-theta.vercel.app)**
 
-It has an interactive board, variations with comments and ratings, FEN, PGN import and export, live Stockfish analysis, engine line previews, an evaluation graph, Game Review, saved analyses with backup and restore, and an Opening Explorer.
+BoardZero lets anyone analyze games and positions with Stockfish, get a whole game reviewed, and keep a private collection. All calculations happen on the visitor's device, and games are never uploaded. It is an analysis tool, not a place to play against others.
 
-## Development
+## Project status
 
-Requires Node.js 22.12 or newer. Browser tests use your installed Google Chrome.
+**Version 1.0.0 is complete and online.** All eight planned phases, including the additional owner analytics, are done.
+
+| Area | Status |
+| --- | --- |
+| Board, analysis, Game Review, openings, saved analyses, backup, settings | Implemented and tested in Google Chrome |
+| Deployment on Vercel | Online and tested in Google Chrome |
+| Owner analytics (PostHog) | Implemented and tested with a stand-in; not switched on, not tested with a real project |
+| Edge, Firefox, Safari, real phones | Not tested |
+
+## Key features
+
+- **Analysis:** live Stockfish evaluation with up to five lines, evaluation bar and graph, playable line previews.
+- **Game Review:** eleven move categories, accuracy estimate, key moments and explanations, by a [documented method](docs/11-move-classification.md) of its own.
+- **Variations:** unlimited, with comments, ratings, undo and redo.
+- **PGN and FEN:** import and export, files with thousands of games.
+- **Opening Explorer:** more than 3,800 named openings, by name, ECO code or moves.
+- **My Analyses:** saved in the browser, with search, filters and automatic saving.
+- **Backup:** everything in one file, restored without deleting anything.
+- **Appearance:** dark and light theme, eight board themes, five piece sets, layouts for phone, tablet and desktop.
+
+## Technology
+
+React 19, TypeScript, Vite, Tailwind CSS 4, Zustand, chess.js, Chessground, Stockfish 19 Lite (WebAssembly), IndexedDB, and optionally PostHog. Versions and purposes are in [Technology stack](docs/03-technology-stack.md).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UI["React pages and components"] <--> Stores["Zustand stores"]
+  Stores <--> Engine["Stockfish in a Web Worker"]
+  Stores <--> DB[("IndexedDB in the browser")]
+  UI -.->|"optional, after consent"| PostHog
+```
+
+The site consists of static files; there is no server code. Rules, engine access and review logic are separate from the user interface. See [System architecture](docs/02-system-architecture.md) and [Application structure](docs/05-application-structure.md).
+
+Two conventions matter everywhere: every score is from White's point of view, and a result is shown only for the position it belongs to.
+
+## Getting started
+
+Requires Node.js 22.12 or newer.
 
 ```bash
-npm install
-npm run dev        # development server
-npm run build      # type check and production build into dist/
-npm run preview    # serve dist/ locally
-npm run lint
-npm test           # unit tests
-npm run test:e2e   # browser tests against dist/, so build first
+git clone https://github.com/RizalRandyy/BoardZero.git
+cd BoardZero
+npm ci
+npm run dev
 ```
 
-The site is static. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for publishing it on Vercel, checking the result and adding a domain.
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build` | Type check and production build into `dist/` |
+| `npm run preview` | Serve `dist/` locally |
+| `npm run typecheck` | Type check only |
+| `npm run lint` | Lint |
+| `npm test` | Unit tests |
+| `npm run test:e2e` | Browser tests against `dist/`, so build first. Uses your installed Google Chrome. |
 
-## Structure
+More in [Installation and setup](docs/04-installation-setup.md) and the [Testing guide](docs/20-testing-guide.md).
 
-- `src/chess`: rules, game tree and PGN, with no UI code
-- `src/engine`: Stockfish worker client, UCI parsing and scores, with no UI code
-- `src/review`: move classification, accuracy and explanations, with no UI code. The method is documented in [docs/REVIEW_METHOD.md](docs/REVIEW_METHOD.md).
-- `src/app`: entry point, routes and router
-- `src/components`: shared UI, grouped by area
-- `src/features`: one folder per page
-- `src/storage`: IndexedDB access and the format of saved analyses
-- `src/stores`: Zustand state. Preferences are saved in `localStorage` because the theme must be known before first paint.
-- `src/analytics`: optional usage statistics with PostHog and the visitor's consent
-- `src/styles`: design tokens and board sizing
+## Environment configuration
 
-## Engine
+No variables are required. Three optional ones switch on owner analytics; see `.env.example`.
 
-Stockfish 19 Lite (single-threaded WebAssembly, 1.8 MB) runs in one Web Worker. Its files are committed unmodified in `public/engines/stockfish-19.0.2/`, because the npm package is over 200 MB. To upgrade, add a new versioned folder and change the path in `src/engine/stockfish.ts`.
+| Variable | Purpose |
+| --- | --- |
+| `VITE_POSTHOG_KEY` | Public PostHog project key, `phc_…` |
+| `VITE_POSTHOG_HOST` | Address of the PostHog region |
+| `VITE_POSTHOG_LOCAL` | `true` only for a separate test project |
 
-- A new search starts only after the engine confirms the end of the previous one, and results are shown only for the position they belong to.
-- Every score in the app is from White's point of view: positive favors White.
-- The evaluation bar uses a logistic scale, documented in `src/engine/score.ts`.
-- The Lite build uses a smaller neural network, so its evaluations can differ from the full Stockfish.
+`VITE_` values are published with the site. Never put a secret in them.
 
-## Saved analyses
+## Deployment
 
-Saved games live in IndexedDB (database `boardzero`), in the visitor's browser only. Nothing is synchronized between devices.
+Every push to `main` is deployed by Vercel. Setup, checks, rollback, custom domains and the limits of the free plan are described in the [Deployment guide](docs/21-deployment-guide.md). The free Hobby plan is for personal or noncommercial use only.
 
-- `analyses` holds one entry per game: its name, a few searchable details and the game itself as PGN.
-- `evaluations` holds engine and review results under the same id, tied to positions by their place in the game tree. Results that no longer fit the game are ignored.
-- After the first save, changes are written automatically. Changes still waiting are written at once when the page closes.
-- A tab keeps its game through a reload, saved or not, in `sessionStorage`. Closing the tab ends that, so only saved games are safe.
-- Entries that can't be read are listed separately and never deleted automatically.
+## Analytics and privacy
 
-### Backup files
+- Games, positions, names and searches never leave the browser. Saved analyses exist only on the visitor's device.
+- Analytics is optional for the owner, off by default, and starts only after the visitor accepts. It never contains chess content.
+- There are no cookies, accounts or advertising.
 
-Settings can download everything as one JSON file and restore it, also in another browser. The format is defined in `src/storage/backup.ts`:
-
-```json
-{ "app": "BoardZero", "format": 1, "createdAt": "…", "preferences": {}, "analyses": [{ "record": {}, "evaluations": {} }] }
-```
-
-Restoring never deletes anything. If an analysis exists in both places, the one edited last is kept; for the same edit, the one with more engine results. All entries are stored in one transaction, so a failure leaves the library as it was. Raise `FORMAT` when an older version of the app could no longer read the file.
-
-## Analytics
-
-Optional, off by default and only after the visitor agrees. See [docs/ANALYTICS.md](docs/ANALYTICS.md).
-
-## Openings
-
-`src/data/openings.txt` is generated from the [Lichess openings list](https://github.com/lichess-org/chess-openings) (CC0). To update it, download the `.tsv` files into a folder and run `node scripts/build-openings.mjs <folder>`. The list has names, ECO codes and moves, but no game statistics, so the explorer shows none.
-
-## Pieces and sounds
-
-Piece sets are defined in `src/styles/pieces.css`; the artwork is in `public/pieces/`, except for the default set, which is inline. Move sounds are synthesized in `src/utils/sounds.ts`, so there are no audio files.
+Details: [Owner analytics](docs/18-owner-analytics.md), [Privacy and security](docs/19-privacy-security.md).
 
 ## Keyboard
 
@@ -86,6 +103,27 @@ Piece sets are defined in `src/styles/pieces.css`; the artwork is in `public/pie
 | F | Flip the board |
 | Ctrl+Z, Ctrl+Shift+Z or Ctrl+Y | Undo, redo |
 
+## Known limitations
+
+- Tested only in Google Chrome.
+- The Lite engine is weaker than full Stockfish, and accuracy values can't be compared with other sites.
+- Saved analyses aren't synchronized and are lost when the browser's site data is cleared. Keep a backup.
+- No position editor, chess variants, opening statistics or offline mode.
+
+The complete list, including known issues, is in [Known limitations](docs/24-known-limitations.md).
+
+## Documentation
+
+The [documentation index](docs/README.md) lists all documents.
+
+| Topic | Documents |
+| --- | --- |
+| Start here | [Overview](docs/01-project-overview.md), [Setup](docs/04-installation-setup.md), [Architecture](docs/02-system-architecture.md) |
+| Features | [Board](docs/07-chessboard-system.md), [Engine](docs/08-stockfish-engine.md), [Analysis](docs/09-analysis-workspace.md), [Game Review](docs/10-game-review.md), [Openings](docs/13-opening-explorer.md), [Settings](docs/16-settings-preferences.md) |
+| Method | [Move classification](docs/11-move-classification.md), [Accuracy](docs/12-accuracy-methodology.md) |
+| Data | [Storage](docs/14-local-history-storage.md), [PGN and FEN](docs/15-pgn-fen-management.md), [Backup](docs/17-backup-restore.md) |
+| Maintenance | [Testing](docs/20-testing-guide.md), [Deployment](docs/21-deployment-guide.md), [Troubleshooting](docs/22-troubleshooting.md), [Design system](docs/06-design-system.md) |
+
 ## License
 
-GPL-3.0-or-later, see [LICENSE](LICENSE). Dependencies are listed in [THIRD_PARTY.md](THIRD_PARTY.md).
+GPL-3.0-or-later, see [LICENSE](LICENSE). Chessground and Stockfish are GPL software as well. Whoever publishes a changed version must offer its source code. Third-party software, artwork and data are listed in [Third-party licenses](docs/23-third-party-licenses.md) and [THIRD_PARTY.md](THIRD_PARTY.md).

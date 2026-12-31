@@ -1,5 +1,5 @@
 import { endOfLine, getNode, pathTo, positionKey, ROOT_ID, type Game, type GameNode } from '../chess/game.ts'
-import { toPgn } from '../chess/pgn.ts'
+import { parseHeaders, resultOf, toPgn } from '../chess/pgn.ts'
 import type { Score } from '../engine/score.ts'
 import type { Analysis } from '../stores/engine.ts'
 
@@ -36,7 +36,7 @@ export function describeGame(game: Game, opening: { eco: string; name: string } 
     black: given(headers.Black),
     event: given(headers.Event),
     date: given(headers.Date).replace(/\.\?\?/g, ''),
-    result: given(headers.Result),
+    result: given(resultOf(game)),
     eco: opening?.eco ?? '',
     opening: opening?.name ?? '',
     plies: line.length - 1,
@@ -70,7 +70,8 @@ export function readRecord(raw: unknown): SavedAnalysis | null {
     black: text('black'),
     event: text('event'),
     date: text('date'),
-    result: text('result'),
+    // Version 1.0.0 left this empty for games that ended on the board. Their PGN has the result.
+    result: text('result') || given(parseHeaders(value.pgn).Result),
     eco: text('eco'),
     opening: text('opening'),
     plies: number('plies'),

@@ -199,7 +199,8 @@ const ROSTER: readonly (readonly [string, string])[] = [
   ['Black', '?'],
 ]
 
-function resultOf(game: Game): string {
+/** The result given for the game, or else the one its final position decides. "*" when there is none. */
+export function resultOf(game: Game): string {
   const result = game.headers.Result
   if (result && result !== '*' && RESULTS.includes(result)) return result
   const line = pathTo(game, endOfLine(game, ROOT_ID)).map((node) => node.fen)

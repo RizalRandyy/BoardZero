@@ -137,6 +137,23 @@ test('edits game details and saves copies', async ({ page }) => {
   await expect(entries(page).filter({ hasText: 'Renamed copy' })).toContainText('Carla – ?, 1-0, Position')
 })
 
+test('files a game that ended in checkmate under its result', async ({ page }) => {
+  await open(page, '1. f3 e5 2. g4 Qh4# *')
+  await save(page, 'Quick mate')
+  await button(page, 'Saved').click()
+  const dialog = page.getByRole('dialog', { name: 'Saved analysis' })
+  await dialog.getByText('Game details').click()
+  await expect(dialog.getByLabel('Result')).toHaveValue('0-1')
+  await dialog.getByRole('button', { name: 'Done' }).click()
+
+  await link(page, 'My Analyses').click()
+  await expect(entries(page)).toContainText('0-1')
+  await page.getByLabel('Show', { exact: true }).selectOption('Black won')
+  await expect(entries(page)).toHaveCount(1)
+  await page.getByLabel('Show', { exact: true }).selectOption('Unfinished games')
+  await expect(page.getByText('Nothing matches.')).toBeVisible()
+})
+
 test('searches, sorts, renames, exports and deletes', async ({ page }) => {
   const game = (white: string, text: string) => `[White "${white}"]\n[Black "Zoe"]\n\n${text} *\n\n`
   await importAll(page, game('Bob', '1. e4 c5') + game('Al', '1. d4 d5 2. c4') + game('Cy', '1. e4 Ke4'))

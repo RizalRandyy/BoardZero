@@ -6,7 +6,6 @@
 
 | Issue | Effect | Workaround |
 | --- | --- | --- |
-| The saved result is taken only from the `Result` tag ([records.ts](../src/storage/records.ts), `describeGame`) | A game that ends in checkmate or stalemate on the board is listed under "Unfinished games", without a result. The PGN itself has the right result. | Set the result under **Save > Game details** |
 | "Not found" answers for `/assets` and `/engines` are cached for a year, because Vercel applies the header to them too | After a rollback, a visitor whose tab had asked for a removed file may be unable to open that page | Reload with Ctrl+Shift+R |
 
 ## Features not currently supported

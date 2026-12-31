@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { track } from '../../analytics/analytics.ts'
 import { moveBucket } from '../../analytics/events.ts'
 import { endOfLine, pathTo, ROOT_ID } from '../../chess/game.ts'
+import { resultOf } from '../../chess/pgn.ts'
 import { describeStorageError } from '../../storage/database.ts'
 import { defaultName } from '../../storage/records.ts'
 import { useGame } from '../../stores/game.ts'
@@ -34,7 +35,7 @@ function SaveDialog({ linkedId, onClose }: { linkedId: string | undefined; onClo
     const copy = (event.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'copy'
     // Unchanged fields are left alone, so placeholders such as "?" in imported games survive.
     const changes = Object.fromEntries(
-      [...DETAILS, 'Result'].filter((name) => field(name) !== (name === 'Result' ? (game.headers.Result ?? '*') : headerOf(name))).map((name) => [name, field(name)]),
+      [...DETAILS, 'Result'].filter((name) => field(name) !== (name === 'Result' ? resultOf(game) : headerOf(name))).map((name) => [name, field(name)]),
     )
     setBusy(true)
     try {
@@ -75,7 +76,7 @@ function SaveDialog({ linkedId, onClose }: { linkedId: string | undefined; onClo
               Result
               <select
                 name="Result"
-                defaultValue={game.headers.Result ?? '*'}
+                defaultValue={resultOf(game)}
                 className="mt-1 block h-10 w-full rounded-md border border-control bg-canvas px-2 text-base font-normal md:text-sm"
               >
                 {RESULTS.map(([value, label]) => (

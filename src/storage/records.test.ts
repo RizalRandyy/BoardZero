@@ -32,6 +32,24 @@ describe('records', () => {
     expect(defaultName(position, new Date(2026, 11, 31))).toBe('Position, Dec 31, 2026')
   })
 
+  it('takes the result from the final position when no result is given', () => {
+    const result = (pgn: string) => describeGame(parsePgn(pgn).game, null).result
+    const stalemate = '1. e3 a5 2. Qh5 Ra6 3. Qxa5 h5 4. h4 Rah6 5. Qxc7 f6 6. Qxd7+ Kf7 7. Qxb7 Qd3 8. Qxb8 Qh7 9. Qxc8 Kg6 10. Qe6'
+    expect(result('1. f3 e5 2. g4 Qh4# *')).toBe('0-1')
+    expect(result('1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# *')).toBe('1-0')
+    expect(result(stalemate + ' *')).toBe('1/2-1/2')
+    expect(result('1. f3 e5 2. g4 *'), 'still going on').toBe('')
+    expect(result('1. f3 e5 2. g4 Nc6 (2... Qh4#) *'), 'mate in a variation only').toBe('')
+    expect(result('1. e4 e5 1-0'), 'resigned').toBe('1-0')
+  })
+
+  it('completes the result of entries saved without it', () => {
+    const saved = { id: 'a', name: 'Mate', pgn: toPgn(parsePgn('1. f3 e5 2. g4 Qh4# *').game), result: '' }
+    expect(readRecord(saved)!.result).toBe('0-1')
+    expect(selectRecords([readRecord(saved)!], '', 'newest', 'open')).toEqual([])
+    expect(readRecord({ ...saved, pgn: '[Result "*"]\n\n1. f3 *' })!.result).toBe('')
+  })
+
   it('repairs incomplete records and rejects useless ones', () => {
     expect(readRecord({ id: 'a', pgn: '1. e4 *', name: 5, plies: 'x', createdAt: 7 })).toMatchObject({
       name: 'Untitled', plies: 0, updatedAt: 7, kind: 'game', white: '',

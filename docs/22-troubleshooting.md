@@ -64,7 +64,6 @@
 | "Not saved" on the Save button | Open the dialog to see the reason. Export the game as PGN before closing the tab. |
 | Analyses are gone | They exist only in the browser and at the address where they were saved. Check both, then restore a backup. |
 | "Entries can't be read" | The data is damaged. They can only be deleted; restore them from a backup. |
-| A game won by checkmate is listed as unfinished | Known issue. Open the game, then set the result under **Save > Game details**. |
 
 ## Analytics and consent
 

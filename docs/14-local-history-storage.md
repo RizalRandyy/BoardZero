@@ -84,7 +84,7 @@ A tab also keeps its current game in `sessionStorage` (`boardzero.session`), so 
 
 "Export all" exports what the search and filter show. The view is remembered while the tab is open.
 
-**Known issue:** the result filter uses the game's `Result` tag. A game that ends in checkmate or stalemate on the board has no such tag until it is entered under Save > Game details, so it is listed under "Unfinished games". The exported PGN has the correct result. See [Known limitations](24-known-limitations.md#known-issues).
+The result filter uses the game's `Result` tag. Without one, a final position that ends the game (checkmate, stalemate or insufficient material) decides the result. Entries saved by version 1.0.0 without such a result are completed from their PGN when they are read.
 
 ## Several tabs
 

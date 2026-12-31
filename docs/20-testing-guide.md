@@ -4,9 +4,9 @@
 
 | Kind | Framework | Files | Number at version 1.0.0 |
 | --- | --- | --- | --- |
-| Unit and store tests | Vitest 5 | `src/**/*.test.ts` | 147 |
-| Browser tests, local | Playwright, in Google Chrome | `tests/e2e/*.spec.ts` | 111 |
-| Browser tests, deployed site | Playwright, in Google Chrome | The same without analytics, plus `deployment.spec.ts` | 106 |
+| Unit and store tests | Vitest 5 | `src/**/*.test.ts` | 149 |
+| Browser tests, local | Playwright, in Google Chrome | `tests/e2e/*.spec.ts` | 112 |
+| Browser tests, deployed site | Playwright, in Google Chrome | The same without analytics, plus `deployment.spec.ts` | 107 |
 
 No coverage percentage is measured.
 

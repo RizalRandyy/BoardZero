@@ -6,6 +6,27 @@ Free chess analysis that runs entirely in the browser: no account, no backend.
 
 BoardZero lets anyone analyze games and positions with Stockfish, get a whole game reviewed, and keep a private collection. All calculations happen on the visitor's device, and games are never uploaded. It is an analysis tool, not a place to play against others.
 
+![Game Review in the dark theme: the board with a move marked as great, its explanation, the rated move list and the evaluation graph](docs/images/game-review.png)
+
+<details>
+<summary>More screenshots: Analysis, Opening Explorer and the phone layout</summary>
+
+**Analysis**
+
+![Analysis page: Stockfish evaluation with three lines, best move arrow, move list and evaluation graph](docs/images/analysis.png)
+
+**Opening Explorer**, in the light theme with the walnut board
+
+![Opening Explorer showing the Najdorf Variation and its named continuations](docs/images/openings.png)
+
+**Phone layout**, shown in a 390-pixel-wide Chrome window
+
+<img src="docs/images/phone.png" width="300" alt="Game Review on a narrow screen, with the board above the explanation and the navigation at the bottom">
+
+</details>
+
+The game in Analysis and Game Review is Paul Morphy's "Opera Game" (Paris, 1858).
+
 ## Project status
 
 **Version 1.0.0 is complete and online.** All eight planned phases, including the additional owner analytics, are done.

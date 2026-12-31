@@ -47,6 +47,8 @@ By hand: open the site, wait for an evaluation, play a move, reload `/review`, a
 
 Run the checks from the [README](../README.md) first, then push to `main`. If a deployment is broken, open it in Vercel and use **Instant Rollback**. Hobby can go back to the previous deployment only; for older versions, revert the commit and push.
 
+Vercel applies the long caching to "file not found" answers too. A visitor whose open tab asked for a file that a newer deployment had removed may therefore be unable to open that page after a rollback. Reloading with Ctrl+Shift+R fixes it.
+
 Saved analyses live in each visitor's browser and are not affected by either.
 
 ## Custom domain
